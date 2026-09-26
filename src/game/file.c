@@ -466,6 +466,31 @@ int game_file_start_scenario_by_name(const uint8_t *scenario_name)
 }
 
 static char current_original_save_name[FILE_NAME_MAX] = "";
+static char last_manual_save_path[FILE_NAME_MAX] = "";
+
+int game_file_is_autosave(const char *filename)
+{
+    if (!filename || !*filename) {
+        return 0;
+    }
+    const char *basename = file_remove_path(filename);
+    if (strncmp(basename, "autosave", 8) == 0) {
+        return 1;
+    }
+    for (size_t i = 0; i < sizeof(MISSION_SAVED_GAMES) / sizeof(MISSION_SAVED_GAMES[0]); i++) {
+        if (strcmp(basename, MISSION_SAVED_GAMES[i]) == 0) {
+            return 1;
+        }
+        char localized[FILE_NAME_MAX];
+        snprintf(localized, sizeof(localized), "%s", MISSION_SAVED_GAMES[i]);
+        file_remove_extension(localized);
+        strncat(localized, ".svx", sizeof(localized) - strlen(localized) - 1);
+        if (strcmp(basename, localized) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void game_file_set_original_save_name(const char *filename)
 {
@@ -505,6 +530,9 @@ const char *game_file_get_original_save_name(void)
 int game_file_load_saved_game(const char *filename)
 {
     game_file_set_original_save_name(filename);
+    if (filename && !game_file_is_autosave(filename)) {
+        snprintf(last_manual_save_path, FILE_NAME_MAX, "%s", filename);
+    }
     game_campaign_suspend();
     int result = game_file_io_read_saved_game(filename, 0);
     if (result != FILE_LOAD_SUCCESS) {
@@ -526,6 +554,9 @@ int game_file_write_saved_game(const char *filename)
 {
     if (filename && strncmp(file_remove_path(filename), "autosave-resume-", 16) != 0) {
         game_file_set_original_save_name(filename);
+    }
+    if (filename && !game_file_is_autosave(filename)) {
+        snprintf(last_manual_save_path, FILE_NAME_MAX, "%s", filename);
     }
     return game_file_io_write_saved_game(filename);
 }
@@ -689,6 +720,63 @@ int game_file_load_latest_save(void)
             return 1;
         }
     }
+    return 0;
+}
+
+int game_file_load_latest_manual_save(void)
+{
+    if (strlen(last_manual_save_path) > 0) {
+        const char *basename = file_remove_path(last_manual_save_path);
+        if (dir_get_file_at_location(basename, PATH_LOCATION_SAVEGAME)) {
+            if (game_file_load_saved_game(last_manual_save_path) == 1) {
+                window_city_show();
+                return 1;
+            }
+        }
+    }
+
+    const char *orig_name = game_file_get_original_save_name();
+    if (orig_name && strlen(orig_name) > 0) {
+        char filename[FILE_NAME_MAX];
+        snprintf(filename, FILE_NAME_MAX, "%s.svx", orig_name);
+        const char *full_path = dir_get_file_at_location(filename, PATH_LOCATION_SAVEGAME);
+        if (!full_path) {
+            snprintf(filename, FILE_NAME_MAX, "%s.sav", orig_name);
+            full_path = dir_get_file_at_location(filename, PATH_LOCATION_SAVEGAME);
+        }
+        if (full_path && !game_file_is_autosave(full_path)) {
+            if (game_file_load_saved_game(full_path) == 1) {
+                window_city_show();
+                return 1;
+            }
+        }
+    }
+
+    const dir_listing *listing = dir_find_files_with_extension_at_location(PATH_LOCATION_SAVEGAME, "svx");
+    listing = dir_append_files_with_extension("sav");
+    if (!listing || listing->num_files <= 0) {
+        return 0;
+    }
+
+    const dir_entry *best = NULL;
+    for (int i = 0; i < listing->num_files; i++) {
+        const dir_entry *e = &listing->files[i];
+        if (!e->name || game_file_is_autosave(e->name)) {
+            continue;
+        }
+        if (!best || e->modified_time > best->modified_time) {
+            best = e;
+        }
+    }
+
+    if (best && best->name) {
+        const char *full_path = dir_append_location(best->name, PATH_LOCATION_SAVEGAME);
+        if (game_file_load_saved_game(full_path) == 1) {
+            window_city_show();
+            return 1;
+        }
+    }
+
     return 0;
 }
 

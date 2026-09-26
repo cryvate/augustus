@@ -35,10 +35,18 @@ int game_file_start_scenario_by_name(const uint8_t *scenario_name);
 int game_file_load_saved_game(const char *filename);
 
 /**
- * Load saved game with latest modified timestamp
+ * Load saved game with latest modified timestamp (used for boot resume)
  * @return 1 on success, 0 if no save games exist or load failed
  */
 int game_file_load_latest_save(void);
+
+/**
+ * Load latest manual save (used for quick load button)
+ * @return 1 on success, 0 if no manual save games exist or load failed
+ */
+int game_file_load_latest_manual_save(void);
+
+int game_file_is_autosave(const char *filename);
 
 const char *game_file_get_original_save_name(void);
 void game_file_set_original_save_name(const char *filename);
