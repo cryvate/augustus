@@ -813,7 +813,7 @@ static void button_toggle_play_paused(int param1, int param2)
 
 static void button_quick_load(const generic_button *button)
 {
-    game_file_load_latest_save();
+    game_file_load_latest_manual_save();
 }
 
 static void button_quick_save(const generic_button *button)
