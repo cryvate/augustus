@@ -95,26 +95,16 @@ void city_festival_set_auto_size(int size)
 
 int city_festival_auto_god(void)
 {
-    return city_data.festival.auto_festival_god;
+    int god = city_data.festival.auto_festival_god;
+    if (god < GOD_CERES || god > GOD_VENUS) {
+        return GOD_CERES;
+    }
+    return god;
 }
 
 void city_festival_set_auto_god(int god)
 {
     city_data.festival.auto_festival_god = god;
-}
-
-int city_god_longest_since_festival(void)
-{
-    int max_months = -1;
-    int max_god = GOD_CERES;
-    for (int god = 0; god < MAX_GODS; god++) {
-        int months = city_god_months_since_festival(god);
-        if (months > max_months) {
-            max_months = months;
-            max_god = god;
-        }
-    }
-    return max_god;
 }
 
 int city_festival_selected_game_id(void)
@@ -262,8 +252,7 @@ static void check_and_trigger_auto_festival(void)
         return;
     }
 
-    // Always pick god with longest time since last festival
-    int target_god = city_god_longest_since_festival();
+    int target_god = city_festival_auto_god();
 
     int size = city_data.festival.auto_festival_size;
     if (size < FESTIVAL_SMALL || size > FESTIVAL_GRAND) {
@@ -285,6 +274,8 @@ static void check_and_trigger_auto_festival(void)
     city_festival_select_god(target_god);
     city_festival_select_size(size);
     city_festival_schedule();
+
+    city_festival_set_auto_god((target_god + 1) % 5);
 }
 
 void city_festival_update(void)
