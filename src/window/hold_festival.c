@@ -210,7 +210,7 @@ static void button_hold_festival(int param1, int param2)
     }
     if (city_festival_auto_enabled()) {
         city_festival_set_auto_size(city_festival_selected_size());
-        city_festival_set_auto_god(city_festival_selected_god());
+        city_festival_set_auto_god((city_festival_selected_god() + 1) % 5);
     }
     city_festival_schedule();
     window_advisors_show();

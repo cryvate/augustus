@@ -36,8 +36,6 @@ void city_festival_set_auto_size(int size);
 int city_festival_auto_god(void);
 void city_festival_set_auto_god(int god);
 
-int city_god_longest_since_festival(void);
-
 int city_festival_selected_game_id(void);
 int city_festival_games_active(void);
 int city_festival_games_active_venue_type(void);
