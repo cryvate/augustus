@@ -8,7 +8,9 @@
 #include "city/houses.h"
 #include "game/settings.h"
 #include "graphics/button.h"
-#include "graphics/complex_button.h"
+#include "widget/checkbox_button.h"
+#include "widget/complex_button.h"
+#include "widget/cycling_button.h"
 #include "graphics/generic_button.h"
 #include "graphics/image.h"
 #include "graphics/lang_text.h"
@@ -221,17 +223,14 @@ static void setup_auto_festival_cycling_buttons(void)
     size_cycling_button.state_count = 3;
     size_cycling_button.left_click_handler = button_auto_size_clicked;
 
-    static lang_fragment seq_small[1], seq_large[1], seq_grand[1];
-    lang_seq_frag_text(&seq_small[0], (const uint8_t *)"Size: Small");
-    lang_seq_frag_text(&seq_large[0], (const uint8_t *)"Size: Large");
-    lang_seq_frag_text(&seq_grand[0], (const uint8_t *)"Size: Grand");
+    static lang_fragment frag_small[1], frag_large[1], frag_grand[1];
+    lang_seq_frag_text(&frag_small[0], (const uint8_t *)"Size: Small");
+    lang_seq_frag_text(&frag_large[0], (const uint8_t *)"Size: Large");
+    lang_seq_frag_text(&frag_grand[0], (const uint8_t *)"Size: Grand");
 
-    size_cycling_button.states[0].sequence = seq_small;
-    size_cycling_button.states[0].sequence_size = 1;
-    size_cycling_button.states[1].sequence = seq_large;
-    size_cycling_button.states[1].sequence_size = 1;
-    size_cycling_button.states[2].sequence = seq_grand;
-    size_cycling_button.states[2].sequence_size = 1;
+    lang_seq_init(&size_cycling_button.states[0].sequence, frag_small, 1);
+    lang_seq_init(&size_cycling_button.states[1].sequence, frag_large, 1);
+    lang_seq_init(&size_cycling_button.states[2].sequence, frag_grand, 1);
 
     int current_size = city_festival_auto_size();
     size_cycling_button.state_index = (current_size >= 1 && current_size <= 3) ? (current_size - 1) : 0;
@@ -248,8 +247,7 @@ static void draw_foreground(void)
     auto_festival_checkbox.is_checked = (short)city_festival_auto_enabled();
     static lang_fragment auto_fest_seq[1];
     lang_seq_frag_text(&auto_fest_seq[0], (const uint8_t *)"Auto-Festival");
-    auto_festival_checkbox.sequence = auto_fest_seq;
-    auto_festival_checkbox.sequence_size = 1;
+    lang_seq_init(&auto_festival_checkbox.sequence, auto_fest_seq, 1);
 
     checkbox_button_draw(&auto_festival_checkbox);
 
