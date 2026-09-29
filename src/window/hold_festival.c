@@ -8,7 +8,8 @@
 #include "core/image_group.h"
 #include "game/resource.h"
 #include "graphics/button.h"
-#include "graphics/complex_button.h"
+#include "widget/checkbox_button.h"
+#include "widget/complex_button.h"
 #include "graphics/generic_button.h"
 #include "graphics/graphics.h"
 #include "graphics/image.h"
@@ -149,10 +150,8 @@ static void draw_foreground(void)
 
     auto_festival_checkbox.is_checked = (short)city_festival_auto_enabled();
     static lang_fragment auto_fest_seq[1];
-    auto_fest_seq[0].text = (const uint8_t *)"Auto-Festival";
-    auto_fest_seq[0].text_id = 0;
-    auto_festival_checkbox.sequence = auto_fest_seq;
-    auto_festival_checkbox.sequence_size = 1;
+    lang_seq_frag_text(&auto_fest_seq[0], (const uint8_t *)"Auto-Festival");
+    lang_seq_init(&auto_festival_checkbox.sequence, auto_fest_seq, 1);
 
     checkbox_button_draw(&auto_festival_checkbox);
 
