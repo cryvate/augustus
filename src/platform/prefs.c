@@ -55,6 +55,10 @@ static const char *retrieve_directory(directory *dir)
         }
         dir->retrieved = 1;
     }
+    if (!*dir->location && dir == &prefs.user) {
+        snprintf(dir->location, FILE_NAME_MAX, "./");
+    }
+    dir->retrieved = 1;
     return dir->location;
 }
 
