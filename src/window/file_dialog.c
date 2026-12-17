@@ -237,6 +237,7 @@ static void init(file_type type, file_dialog_type dialog_type)
         data.file_data = &saved_game_data_expanded;
     }
     data.dialog_type = dialog_type;
+    data.sort_type = (dialog_type == FILE_DIALOG_LOAD) ? SORT_BY_DATE : SORT_BY_NAME;
 
     if (dialog_type == FILE_DIALOG_SAVE && type == FILE_TYPE_SAVED_GAME) {
         char timestamp[32] = "";
