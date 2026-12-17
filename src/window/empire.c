@@ -2993,10 +2993,6 @@ static void handle_input(const mouse *m, const hotkeys *h)
             }
             return; // sidebar handling went through earlier - prevent clicks falling through to map
         }
-        if (m->right.went_down) {
-            scroll_drag_start(0);
-            data.is_scrolling = 1;
-        }
         if (m->right.went_up) {
             if (input_go_back_requested(m, h)) {
                 window_city_show();
