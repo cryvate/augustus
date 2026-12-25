@@ -41,6 +41,7 @@
 #include "game/campaign.h"
 #include "game/cheats.h"
 #include "game/difficulty.h"
+#include "game/extra_data.h"
 #include "game/file_io.h"
 #include "game/settings.h"
 #include "game/state.h"
@@ -640,6 +641,7 @@ int game_file_make_yearly_autosave(void)
         next_autosave_slot, ".svx");
 
     platform_file_manager_copy_file(current_save_name, backup_save_name);
+    extra_data_copy(current_save_name, backup_save_name);
     int result = game_file_write_saved_game(current_save_name);
 
     next_autosave_slot++;
