@@ -75,6 +75,10 @@ static const char *retrieve_directory(directory *dir)
         save_directory(dir, DEFAULT_DATA_DIR);
     }
 #endif
+    if (!*dir->location && dir == &prefs.user) {
+        snprintf(dir->location, FILE_NAME_MAX, "./");
+    }
+    dir->retrieved = 1;
     return dir->location;
 }
 
